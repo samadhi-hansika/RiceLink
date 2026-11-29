@@ -1,184 +1,125 @@
 <?php
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/app.php';
+require_role('farmer');
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../index.php");
-    exit();
-}
+$userId = current_user_id();
+$preselectedType = isset($_GET['type']) ? (int)$_GET['type'] : 0;
 
-$res = $conn->query("SELECT * FROM paddy_types");
+$userStmt = $conn->prepare("SELECT phone, address FROM users WHERE user_id = ? LIMIT 1");
+$userStmt->bind_param('i', $userId);
+$userStmt->execute();
+$farmerInfo = $userStmt->get_result()->fetch_assoc() ?: ['phone' => '', 'address' => ''];
+$userStmt->close();
 
+$paddyRes = $conn->query("SELECT id, name, grade, price FROM paddy_types WHERE is_active = 1 ORDER BY id ASC");
 
+$pageTitle = 'Sell Harvest - RiceLink';
+$activeNav = 'add_sale';
+include __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="si">
-<head>
-<meta charset="UTF-8">
-<title>Add Sale - RiceLink</title>
+<div class="page-wrap" style="max-width:860px;">
+    <div class="page-header">
+        <div>
+            <h1>🌾 Sell Paddy Harvest / අස්වැන්න විකුණන්න</h1>
+            <p class="page-subtitle">Submit your paddy quantity, quality grade, and pickup details to sell directly to RiceLink.</p>
+        </div>
+        <a href="<?= e(BASE_URL) ?>farmer/my_sales.php" class="btn btn-outline">My Supplies</a>
+    </div>
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <div class="card">
+        <form action="<?= e(BASE_URL) ?>farmer/save_sales.php" method="POST">
+            <?= csrf_field() ?>
 
-<link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🌾 Paddy Variety / වී වර්ගය</label>
+                    <select name="type" id="paddySelect" required>
+                        <option value="">-- Select Paddy Type / වී වර්ගය තෝරන්න --</option>
+                        <?php while ($r = $paddyRes->fetch_assoc()): ?>
+                            <option value="<?= (int)$r['id'] ?>"
+                                    data-price="<?= e((string)$r['price']) ?>"
+                                    <?= $preselectedType === (int)$r['id'] ? 'selected' : '' ?>>
+                                <?= e($r['name']) ?> (<?= e($r['grade']) ?>) — Rs. <?= number_format((float)$r['price'], 2) ?>/kg
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
 
-<style>
+                <div class="form-group">
+                    <label>🏅 Quality / Moisture Condition</label>
+                    <select name="quality_grade" required>
+                        <option value="Dry Grade A (14% Moisture)">Dry Grade A (14% Moisture)</option>
+                        <option value="Standard Grade">Standard Clean Paddy</option>
+                        <option value="Fresh Harvest (Needs Drying)">Fresh Harvest (Needs Drying)</option>
+                    </select>
+                </div>
+            </div>
 
-/* NAV ICON COLORS */
-.icon-home{ color:#4CAF50; }
-.icon-chart{ color:#2196F3; }
-.icon-bell{ color:#FF9800; }
-.icon-logout{ color:#f44336; }
+            <div class="form-row">
+                <div class="form-group">
+                    <label>⚖️ Quantity (Kg) / ප්‍රමාණය</label>
+                    <input type="number" id="qtyInput" name="qty" min="1" step="0.5" placeholder="e.g. 250" required>
+                </div>
 
-.nav-links a:hover{
-    background:#fff;
-    color:#1e5631;
-}
+                <div class="form-group">
+                    <label>📅 Preferred Pickup / Delivery Date</label>
+                    <input type="date" name="pickup_date" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>" required>
+                </div>
+            </div>
 
-.nav-links a.active{
-    background:#fff;
-    color:#1e5631;
-}
+            <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:18px;">
+                <div class="kpi-card" style="background:#f8fbf9;">
+                    <span class="kpi-label">Buying Rate</span>
+                    <span class="kpi-value" style="font-size:21px;">Rs. <span id="rateDisplay">0.00</span> / kg</span>
+                </div>
+                <div class="kpi-card" style="background:#e4f5ea;">
+                    <span class="kpi-label">Estimated Payout</span>
+                    <span class="kpi-value" style="font-size:21px;">Rs. <span id="totalDisplay">0.00</span></span>
+                </div>
+            </div>
 
-.page-container{
-    max-width:900px;
-    margin:120px auto;
-    padding:20px;
-}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📞 Contact Phone / දුරකථන අංකය</label>
+                    <input type="tel" name="phone" value="<?= e($farmerInfo['phone']) ?>" placeholder="e.g. 077 123 4567" required>
+                </div>
+            </div>
 
-.form-card{
-    background:white;
-    padding:25px;
-    border-radius:12px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.08);
-}
+            <div class="form-group">
+                <label>📍 Farm / Pickup Address / ගොවි බිම ලිපිනය</label>
+                <textarea name="address" rows="3" placeholder="e.g. Kurunegala, Rideegama, Field No 12" required><?= e($farmerInfo['address']) ?></textarea>
+            </div>
 
-label{
-    font-weight:600;
-    margin-top:10px;
-    display:block;
-}
+            <div class="form-group">
+                <label>📝 Notes (Optional)</label>
+                <textarea name="notes" rows="2" placeholder="Bag count, road access details for lorry pickup, etc."></textarea>
+            </div>
 
-input,select,textarea{
-    width:100%;
-    padding:12px;
-    margin-top:6px;
-    border:1px solid #ddd;
-    border-radius:8px;
-}
-
-.price-box{
-    background:#e8f5e9;
-    padding:10px;
-    margin-top:10px;
-    border-radius:8px;
-    color:#1e5631;
-    font-weight:bold;
-}
-
-button{
-    margin-top:15px;
-    width:100%;
-    padding:12px;
-    border:none;
-    border-radius:8px;
-    background:#1e5631;
-    color:white;
-    font-size:16px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#2f7d32;
-}
-</style>
-
-</head>
-
-<body>
-
-<!-- NAVBAR -->
-<div class="navbar">
-    <div class="logo">🌾 RiceLink - Farmer</div>
-
-     <div class="nav-links"> 
-        <a href="dashboard.php">
-            <i class="fa-solid fa-chart-line icon-chart"></i> Dashboard
-        </a>
-        <a href="add_sale.php" class="active">➕ Add Sale</a>
-        <a href="my_sales.php" >📄 My Sales</a>
-        <a href="../auth/logout.php">🚪 Logout</a>
+            <button type="submit" class="btn btn-lg btn-block">
+                <i class="fa-solid fa-paper-plane"></i> Submit Harvest Offer / ඉදිරිපත් කරන්න
+            </button>
+        </form>
     </div>
 </div>
 
-<!-- FORM -->
-<div class="page-container">
-
-<div class="form-card">
-
-<h2>🌾 අස්වැන්න විකුණන්න</h2>
-<p>ඔබගේ අස්වැන්න විස්තර ඇතුළත් කරන්න</p>
-
-<form action="save_sales.php" method="POST">
-    <!-- PADDY -->
-<label>🌾 වී වර්ගය</label>
-<select name="type" id="paddy" required>
-    <option value="">වී වර්ගය තෝරන්න</option>
-
-    <?php while($r = $res->fetch_assoc()): ?>
-        <option value="<?= $r['id'] ?>" data-price="<?= $r['price'] ?>">
-            <?= $r['name'] ?>
-        </option>
-    <?php endwhile; ?>
-</select>
-
-<!-- PRICE -->
-<div class="price-box">
-    💰 Price per kg: Rs. <span id="price">0</span>
-</div>
-
-<!-- QTY -->
-<label>⚖️ ප්‍රමාණය (Kg)</label>
-<input type="number" id="qty" name="qty" required>
-
-<!-- TOTAL -->
-<div class="price-box">
-    🧮 Total: Rs. <span id="total">0</span>
-</div>
-
-<!-- ADDRESS (NEW) -->
-<label>📍 Address / ගොවි බිම ලිපිනය</label>
-<textarea name="address" rows="3" placeholder="උදා: Kurunegala, Rideegama, Field No 12" required></textarea>
-
-<button type="submit">
-    🚀 Submit Sale
-</button>
-
-</form>
-
-</div>
-
-</div>
-
-<!-- SCRIPT -->
 <script>
-let price = 0;
+const paddySelect = document.getElementById('paddySelect');
+const qtyInput = document.getElementById('qtyInput');
+const rateDisplay = document.getElementById('rateDisplay');
+const totalDisplay = document.getElementById('totalDisplay');
 
-document.getElementById("paddy").addEventListener("change", function(){
-    price = this.options[this.selectedIndex].dataset.price || 0;
-    document.getElementById("price").innerText = price;
-    calculate();
-});
-
-document.getElementById("qty").addEventListener("input", calculate);
-
-function calculate(){
-    let qty = document.getElementById("qty").value || 0;
-    let total = qty * price;
-    document.getElementById("total").innerText = total.toFixed(2);
+function updateCalc() {
+    const opt = paddySelect.options[paddySelect.selectedIndex];
+    const price = parseFloat(opt && opt.dataset.price ? opt.dataset.price : 0) || 0;
+    const qty = parseFloat(qtyInput.value) || 0;
+    rateDisplay.textContent = price.toFixed(2);
+    totalDisplay.textContent = (price * qty).toFixed(2);
 }
+
+paddySelect.addEventListener('change', updateCalc);
+qtyInput.addEventListener('input', updateCalc);
+updateCalc();
 </script>
 
-</body>
-</html>
+<?php include __DIR__ . '/../includes/footer.php'; ?>

@@ -1,222 +1,116 @@
 <?php
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/app.php';
+require_role('admin');
 
-if(!isset($_SESSION['user_id']) || $_SESSION['role'] != "admin"){
-    header("Location: ../index.php");
-    exit();
+$search = trim($_GET['q'] ?? '');
+$sql = "
+    SELECT
+        u.user_id,
+        u.name,
+        u.email,
+        u.phone,
+        u.address,
+        COUNT(s.id) AS total_requests,
+        COALESCE(SUM(CASE WHEN s.status = 'Paid' THEN s.quantity ELSE 0 END), 0) AS total_supplied_kg,
+        COALESCE(SUM(CASE WHEN s.status = 'Paid' THEN s.total ELSE 0 END), 0) AS total_paid_amount,
+        (SELECT status FROM sales s2 WHERE s2.user_id = u.user_id ORDER BY s2.id DESC LIMIT 1) AS last_status
+    FROM users u
+    LEFT JOIN sales s ON s.user_id = u.user_id
+    WHERE u.role = 'farmer'
+";
+$params = [];
+$types = '';
+
+if ($search !== '') {
+    $sql .= " AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.address LIKE ?)";
+    $like = '%' . $search . '%';
+    $params = [$like, $like, $like, $like];
+    $types = 'ssss';
 }
 
-$res = $conn->query("
-SELECT 
-u.user_id,
-u.name,
-u.email,
-(
- SELECT s.address 
- FROM sales s 
- WHERE s.user_id = u.user_id 
- ORDER BY s.id DESC LIMIT 1
-) AS last_address,
-(
- SELECT p.name 
- FROM sales s 
- JOIN paddy_types p ON s.paddy_type_id = p.id 
- WHERE s.user_id = u.user_id 
- ORDER BY s.id DESC LIMIT 1
-) AS last_paddy,
-(
- SELECT status 
- FROM sales s 
- WHERE s.user_id = u.user_id 
- ORDER BY s.id DESC LIMIT 1
-) AS last_status
-FROM users u
-WHERE u.role='farmer'
-ORDER BY u.user_id DESC
-");
+$sql .= " GROUP BY u.user_id ORDER BY u.user_id DESC";
+$stmt = $conn->prepare($sql);
+if ($types !== '') {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$farmers = $stmt->get_result();
+
+$pageTitle = 'Registered Farmers - RiceLink Admin';
+$activeNav = 'admin/farmers';
+include __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="si">
-<head>
-<meta charset="UTF-8">
-<title>Farmers - Admin</title>
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>👨‍🌾 Registered Farmers</h1>
+            <p class="page-subtitle">View farmer profiles, total paddy supplied, and payout history.</p>
+        </div>
+        <a href="<?= e(BASE_URL) ?>admin/dashboard.php" class="btn btn-outline">← Admin Dashboard</a>
+    </div>
 
-<link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <div class="card">
+        <form method="GET" style="display:flex; gap:10px; margin-bottom:14px;">
+            <input type="text" name="q" value="<?= e($search) ?>" placeholder="Search farmer by name, email, phone, or address...">
+            <button type="submit" class="btn">Search</button>
+            <?php if ($search !== ''): ?>
+                <a href="<?= e(BASE_URL) ?>admin/farmers.php" class="btn btn-outline">Reset</a>
+            <?php endif; ?>
+        </form>
 
-<style>
-
-.container{
-    max-width:1100px;
-    margin:120px auto;
-    padding:20px;
-}
-
-.card{
-    background:#fff;
-    padding:20px;
-    border-radius:12px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.08);
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:15px;
-}
-
-th{
-    background:#1e5631;
-    color:#fff;
-    padding:12px;
-}
-
-td{
-    padding:12px;
-    text-align:center;
-    border-bottom:1px solid #eee;
-}
-
-/* button */
-.btn{
-    padding:6px 10px;
-    background:#1e5631;
-    color:white;
-    text-decoration:none;
-    border-radius:6px;
-}
-
-/* badges */
-.badge{
-    padding:5px 10px;
-    border-radius:20px;
-    font-size:12px;
-}
-
-.pending{background:#fff3cd;color:#856404;}
-.approved{background:#d4edda;color:#155724;}
-.rejected{background:#f8d7da;color:#721c24;}
-.paid{background:#cce5ff;color:#004085;}
-
-/* header */
-h2{
-    color:#1e5631;
-}
-
-/* ================= ICON COLORS ================= */
-.icon-home{ color:#4CAF50; }
-.icon-price{ color:#FF9800; }
-.icon-users{ color:#2196F3; }
-.icon-sales{ color:#9C27B0; }
-.icon-logout{ color:#f44336; }
-
-/* ================= HOVER ================= */
-.nav-links a:hover{
-    background:#fff;
-    color:#1e5631;
-}
-
-/* ================= ACTIVE PAGE ================= */
-.nav-links a.active{
-    background:#ffffff;
-    color:#1e5631;
-    font-weight:600;
-}
-
-/* keep icon visible on active */
-.nav-links a.active i{
-    color:#1e5631 !important;
-}
-
-/* ================= LOGOUT SPECIAL ================= */
-.logout-btn{
-    background:rgba(255,255,255,0.1);
-}
-
-.logout-btn:hover{
-    background:#fff;
-    color:#f44336;
-}
-
-</style>
-
-</head>
-
-<body>
-
-<div class="navbar">
-    <div class="logo">🌾 RiceLink Admin</div>
-
-    <div class="nav-links">
-        
-        <a href="dashboard.php">
-            <i class="fa-solid fa-chart-line icon-chart"></i> Dashboard
-        </a>
-        <a href="farmers.php" class="active">
-            <i class="fa-solid fa-users icon-users"></i> Farmers
-        </a>
-        <a href="price_update.php">
-            <i class="fa-solid fa-money-bill icon-price"></i> Prices
-        </a>
-        <a href="../auth/logout.php">
-            <i class="fa-solid fa-right-from-bracket icon-logout"></i> Logout
-        </a>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Farmer</th>
+                        <th>Phone &amp; Address</th>
+                        <th>Submissions</th>
+                        <th>Supplied (Paid)</th>
+                        <th>Total Paid</th>
+                        <th>Last Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($farmers->num_rows > 0): ?>
+                        <?php while ($r = $farmers->fetch_assoc()):
+                            $st = $r['last_status'] ?? 'No Data';
+                            $badgeCls = 'badge-pending';
+                            if ($st === 'Approved') $badgeCls = 'badge-approved';
+                            elseif ($st === 'Paid') $badgeCls = 'badge-paid';
+                            elseif ($st === 'Rejected') $badgeCls = 'badge-rejected';
+                        ?>
+                            <tr>
+                                <td>#<?= (int)$r['user_id'] ?></td>
+                                <td>
+                                    <strong><?= e($r['name']) ?></strong><br>
+                                    <span class="page-subtitle" style="font-size:12px;"><?= e($r['email']) ?></span>
+                                </td>
+                                <td style="font-size:13px;">
+                                    <?= e($r['phone'] ?: '-') ?><br>
+                                    <span class="page-subtitle"><?= e($r['address'] ?: '-') ?></span>
+                                </td>
+                                <td><?= (int)$r['total_requests'] ?></td>
+                                <td><?= number_format((float)$r['total_supplied_kg'], 1) ?> kg</td>
+                                <td><strong><?= money_fmt($r['total_paid_amount']) ?></strong></td>
+                                <td><span class="badge <?= $badgeCls ?>"><?= e($st) ?></span></td>
+                                <td>
+                                    <a href="<?= e(BASE_URL) ?>admin/farmer_view.php?id=<?= (int)$r['user_id'] ?>" class="btn btn-sm btn-outline">View History</a>
+                                </td>
+                            </tr>
+                        <?php endwhile; ?>
+                    <?php else: ?>
+                        <tr><td colspan="8" style="text-align:center; padding:32px;">No farmers found.</td></tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-
-<div class="container">
-
-<div class="card">
-
-<h2>👨‍🌾 Farmers List</h2>
-
-<table>
-
-<tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Email</th>
-    <th>Address</th>
-    <th>Last Paddy</th>
-    <th>Status</th>
-    <th>Action</th>
-</tr>
-
-<?php while($r = $res->fetch_assoc()): ?>
-
-<tr>
-    <td><?= $r['user_id'] ?></td>
-    <td><?= $r['name'] ?></td>
-    <td><?= $r['email'] ?></td>
-    <td><?= $r['last_address'] ?? '-' ?></td>
-    <td><?= $r['last_paddy'] ?></td>
-
-    <td>
-        <?php
-            $st = strtolower($r['last_status']);
-
-            if($st=="approved") echo "<span class='badge approved'>Approved</span>";
-            elseif($st=="rejected") echo "<span class='badge rejected'>Rejected</span>";
-            elseif($st=="paid") echo "<span class='badge paid'>Paid</span>";
-            else echo "<span class='badge pending'>No Data</span>";
-        ?>
-    </td>
-
-    <td>
-        <a href="farmer_view.php?id=<?= $r['user_id'] ?>" class="btn">View</a>
-    </td>
-</tr>
-
-<?php endwhile; ?>
-
-</table>
-
-</div>
-
-</div>
-
-</body>
-</html>
+<?php
+$stmt->close();
+include __DIR__ . '/../includes/footer.php';
+?>

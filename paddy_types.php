@@ -1,158 +1,73 @@
 <?php
-include 'config/db.php';
+require_once __DIR__ . '/config/app.php';
 
-$res = $conn->query("SELECT name, price FROM paddy_types;");
+$res = $conn->query("SELECT * FROM paddy_types WHERE is_active = 1 ORDER BY id ASC");
+
+$pageTitle = 'Live Paddy & Rice Market Prices - RiceLink';
+$activeNav = 'paddy_types';
+include __DIR__ . '/includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Current Paddy Prices - RiceLink</title>
-
-<link rel="stylesheet" href="/RiceLink/RiceLink/assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<style>
-
-.container{
-    max-width:1000px;
-    margin:120px auto;
-    padding:20px;
-}
-
-h1{
-    text-align:center;
-    color:#1e5631;
-}
-
-.grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:20px;
-    margin-top:30px;
-}
-
-.card{
-    background:white;
-    padding:20px;
-    border-radius:14px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.08);
-    text-align:center;
-    transition:0.3s;
-}
-
-.card:hover{
-    transform:translateY(-5px);
-}
-
-.price{
-    font-size:26px;
-    font-weight:bold;
-    color:#2e7d32;
-    margin-top:10px;
-}
-
-.icon{
-    font-size:40px;
-    color:#1e5631;
-}
-
-.note{
-    text-align:center;
-    margin-top:20px;
-    color:gray;
-}
-
-/* 🎨 ICON COLORS */
-.nav-links a:nth-child(1) i{  /* Home */
-    color:#4CAF50;
-}
-
-.nav-links a:nth-child(2) i{  /* Paddy */
-    color:#FF9800;
-}
-
-.nav-links a:nth-child(3) i{  /* About */
-    color:#2196F3;
-}
-
-.nav-links a:nth-child(4) i{  /* Services */
-    color:#9C27B0;
-}
-
-.nav-links a:nth-child(5) i{  /* Contact */
-    color:#F44336;
-}
-
-/* HOVER EFFECT */
-.nav-links a:hover{
-    background:white;
-    color:#1e5631;
-}
-
-.nav-links a:hover i{
-    color:#1e5631; /* icon changes with text */
-}
-
-.nav-links a.active{
-    background:#ffffff;
-    color:#1e5631;
-    font-weight:600;
-}
-
-/* keep icon visible in active state */
-.nav-links a.active i{
-    color:#1e5631 !important;
-}
-</style>
-
-</head>
-
-<body>
-    <nav class="navbar">
-    <div class="logo">🌾 RiceLink</div>
-
-    <div class="nav-links">
-        <a href="/RiceLink/RiceLink/index.php"><i class="fa fa-home"></i> Home</a>
-        <a href="/RiceLink/RiceLink/paddy_types.php" class="active"><i class="fa fa-seedling"></i> Paddy Prices</a>
-        <a href="/RiceLink/RiceLink/index.php#about"><i class="fa fa-circle-info"></i> About</a>
-        <a href="/RiceLink/RiceLink/index.php#services"><i class="fa fa-briefcase"></i> Services</a>
-        <a href="/RiceLink/RiceLink/index.php#contact"><i class="fa fa-phone"></i> Contact</a>
-    </div>
-</nav>
-
-<div class="container">
-
-<h1>🌾 Current Paddy Prices</h1>
-
-<div class="grid">
-
-<?php while($r = $res->fetch_assoc()): ?>
-
-<div class="card">
-
-    <div class="icon">
-        <i class="fa-solid fa-seedling"></i>
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>🌾 Live Paddy &amp; Rice Market Board</h1>
+            <p class="page-subtitle">Transparent daily farmer buying rates and customer home-delivery prices.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <?php if (current_user_role() === 'farmer'): ?>
+                <a href="<?= e(BASE_URL) ?>farmer/add_sale.php" class="btn"><i class="fa-solid fa-plus"></i> Sell Your Harvest</a>
+            <?php endif; ?>
+            <a href="<?= e(BASE_URL) ?>shop.php" class="btn btn-gold"><i class="fa-solid fa-truck-fast"></i> Order Home Delivery</a>
+        </div>
     </div>
 
-    <h2><?= $r['name'] ?></h2>
+    <div class="product-grid">
+        <?php while ($r = $res->fetch_assoc()):
+            $stock = (float)$r['stock_kg'];
+        ?>
+            <div class="product-card">
+                <?php if (!empty($r['image_path'])): ?>
+                    <img class="rice-product-image" src="<?= e(BASE_URL . $r['image_path']) ?>" alt="<?= e($r['name']) ?>" loading="lazy">
+                <?php endif; ?>
+                <div class="product-card-visual">
+                    <span class="badge <?= $stock > 50 ? 'badge-in-stock' : ($stock > 0 ? 'badge-low' : 'badge-out-of-stock') ?>">
+                        <?= $stock > 0 ? number_format($stock, 1) . ' kg Available' : 'Out of Stock' ?>
+                    </span>
+                    <span style="font-size:12px; color:var(--primary); font-weight:700;"><?= e($r['grade']) ?></span>
+                </div>
 
-    <div class="price">
-        Rs. <?= $r['price'] ?> / Kg
+                <div class="product-card-body">
+                    <div>
+                        <h3 style="color:var(--primary); font-size:20px; font-weight:800;"><?= e($r['name']) ?></h3>
+                        <?php if (!empty($r['description'])): ?>
+                            <p class="page-subtitle" style="font-size:13px; margin-top:6px;"><?= e($r['description']) ?></p>
+                        <?php endif; ?>
+                    </div>
+
+                    <div>
+                        <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13.5px;">
+                                <span>🚜 We Buy (Farmer):</span>
+                                <strong style="color:var(--primary);"><?= money_fmt($r['price']) ?> / kg</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:14.5px;">
+                                <span>🚚 Home Delivery Price:</span>
+                                <strong style="color:var(--info);"><?= money_fmt($r['selling_price']) ?> / kg</strong>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:8px;">
+                            <?php if (current_user_role() === 'farmer'): ?>
+                                <a href="<?= e(BASE_URL) ?>farmer/add_sale.php?type=<?= (int)$r['id'] ?>" class="btn btn-sm btn-block">Sell Harvest</a>
+                            <?php endif; ?>
+                            <a href="<?= e(BASE_URL) ?>shop.php" class="btn btn-sm btn-outline btn-block">Order Online</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endwhile; ?>
     </div>
-
 </div>
 
-<?php endwhile; ?>
-
-</div>
-
-<div class="note">
-📢 Prices may change daily based on market conditions
-</div>
-
-</div>
-
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>

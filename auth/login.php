@@ -1,62 +1,79 @@
 <?php
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/app.php';
 
-define('BASE_URL', '/RiceLink/RiceLink/');
-
-if ($_SERVER["REQUEST_METHOD"] != "POST") {
-    header("Location: ".BASE_URL."index.php");
-    exit();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect('index.php');
 }
 
-$email = strtolower(trim($_POST['email']));
-$password = $_POST['password'];
+require_csrf_or_redirect('index.php');
+
+$email = strtolower(trim($_POST['email'] ?? ''));
+$password = $_POST['password'] ?? '';
+$redirectAfter = trim($_POST['redirect_to'] ?? '');
 
 if (!isset($_SESSION['attempt'])) {
     $_SESSION['attempt'] = 0;
 }
-
-if ($_SESSION['attempt'] >= 15) {
-    echo "<script>alert('Too many attempts. Try again after 5 minutes.');window.location='".BASE_URL."index.php';</script>";
-    exit();
+if (!isset($_SESSION['attempt_lock_until'])) {
+    $_SESSION['attempt_lock_until'] = 0;
 }
 
-$stmt = $conn->prepare("SELECT user_id, name, email, password, role FROM users WHERE email=? LIMIT 1");
-$stmt->bind_param("s", $email);
+if (time() < $_SESSION['attempt_lock_until']) {
+    $wait = $_SESSION['attempt_lock_until'] - time();
+    set_flash('error', "Too many failed attempts. Please try again in {$wait} seconds.");
+    redirect('index.php');
+}
+
+if ($email === '' || $password === '') {
+    set_flash('error', 'Please enter both email and password.');
+    redirect('index.php');
+}
+
+$stmt = $conn->prepare("SELECT user_id, name, email, password, role, phone, address FROM users WHERE email = ? LIMIT 1");
+$stmt->bind_param('s', $email);
 $stmt->execute();
 $result = $stmt->get_result();
 
 if ($row = $result->fetch_assoc()) {
-
     if (password_verify($password, $row['password'])) {
-
         $_SESSION['attempt'] = 0;
+        $_SESSION['attempt_lock_until'] = 0;
         session_regenerate_id(true);
 
-        $_SESSION['user_id'] = $row['user_id'];
+        $_SESSION['user_id'] = (int)$row['user_id'];
         $_SESSION['name'] = $row['name'];
         $_SESSION['email'] = $row['email'];
         $_SESSION['role'] = $row['role'];
+        $_SESSION['phone'] = $row['phone'] ?? '';
+        $_SESSION['address'] = $row['address'] ?? '';
 
-        if ($row['role'] == "admin") {
-            header("Location: ".BASE_URL."admin/dashboard.php");
-        } else {
-            header("Location: ".BASE_URL."farmer/dashboard.php");
+        set_flash('success', 'Welcome back, ' . $row['name'] . '!');
+
+        if ($row['role'] === 'customer' && $redirectAfter === 'checkout') {
+            redirect('customer/checkout.php');
         }
-        exit();
-
+        if ($row['role'] === 'admin') {
+            redirect('admin/dashboard.php');
+        } elseif ($row['role'] === 'customer') {
+            redirect('customer/dashboard.php');
+        } else {
+            redirect('farmer/dashboard.php');
+        }
     } else {
         $_SESSION['attempt']++;
-        echo "<script>alert('Wrong password!');window.location='".BASE_URL."index.php';</script>";
-        exit();
+        if ($_SESSION['attempt'] >= 10) {
+            $_SESSION['attempt_lock_until'] = time() + 180;
+            $_SESSION['attempt'] = 0;
+        }
+        set_flash('error', 'Incorrect password. Please try again.');
+        redirect('index.php');
     }
-
 } else {
     $_SESSION['attempt']++;
-    echo "<script>alert('User not found!');window.location='".BASE_URL."index.php';</script>";
-    exit();
+    if ($_SESSION['attempt'] >= 10) {
+        $_SESSION['attempt_lock_until'] = time() + 180;
+        $_SESSION['attempt'] = 0;
+    }
+    set_flash('error', 'No account found with that email address.');
+    redirect('index.php');
 }
-
-$stmt->close();
-$conn->close();
-?>

@@ -1,577 +1,291 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RiceLink | Smart Farmer Platform</title>
-
-<link rel="stylesheet" href="/RiceLink/RiceLink/assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Segoe UI',sans-serif;
-}
-
-body{
-    background:#f4f7fb;
-    background-image: url('/RiceLink/RiceLink/assets/homeimage.jpg');
-    background-size: cover;
-    background-position: center;
-}
-
-
-.navbar{
-    width:100%;
-    background:#1e5631;
-    padding:18px 70px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    position:fixed;
-    top:0;
-    z-index:1000;
-    box-shadow:0 4px 15px rgba(0,0,0,0.08);
-}
-
-.logo{
-    color:white;
-    font-size:28px;
-    font-weight:bold;
-}
-
-.nav-links{
-    display:flex;
-    gap:30px;
-}
-
-.nav-links a{
-    color:white;
-    text-decoration:none;
-    transition:.3s;
-    font-size:15px;
-}
-.nav-links a i{
-    margin-right:6px;
-    font-size:14px;
-}
-
-.nav-links a{
-    display:flex;
-    align-items:center;
-    gap:6px;
-}
-
-
-.nav-links a:hover{
-    background:white;
-    color:#1e5631;
-}
-
-/* NAV LINKS */
-.nav-links a{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    color:white;
-    text-decoration:none;
-    font-weight:500;
-}
-
-/* ICON BASE */
-.nav-links a i{
-    font-size:16px;
-    transition:0.3s;
-}
-
-/* 🎨 ICON COLORS */
-.nav-links a:nth-child(1) i{  /* Home */
-    color:#4CAF50;
-}
-
-.nav-links a:nth-child(2) i{  /* Paddy */
-    color:#FF9800;
-}
-
-.nav-links a:nth-child(3) i{  /* About */
-    color:#2196F3;
-}
-
-.nav-links a:nth-child(4) i{  /* Services */
-    color:#9C27B0;
-}
-
-.nav-links a:nth-child(5) i{  /* Contact */
-    color:#F44336;
-}
-
-/* HOVER EFFECT */
-.nav-links a:hover{
-    background:white;
-    color:#1e5631;
-}
-
-.nav-links a:hover i{
-    color:#1e5631; /* icon changes with text */
-}
-
-.nav-links a.active{
-    background:#ffffff;
-    color:#1e5631;
-    font-weight:600;
-}
-
-/* keep icon visible in active state */
-.nav-links a.active i{
-    color:#1e5631 !important;
-}
-
-/* HERO */
-.hero{
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    padding:120px 10%;
-    background:linear-gradient(135deg,#eef8f0,#ffffff);
-}
-
-.hero-container{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    width:100%;
-    gap:60px;
-}
-
-.hero-left{
-    flex:1;
-}
-
-.hero-left h1{
-    font-size:55px;
-    color:#1e5631;
-    margin-bottom:20px;
-    line-height:1.2;
-}
-
-.hero-left p{
-    font-size:18px;
-    color:#555;
-    line-height:1.8;
-    max-width:650px;
-}
-
-/* LOGIN CARD */
-.login-card{
-    width:420px;
-    background:white;
-    padding:40px;
-    border-radius:22px;
-    box-shadow:0 15px 45px rgba(0,0,0,0.08);
-}
-
-.login-card h2{
-    text-align:center;
-    margin-bottom:25px;
-    color:#1e5631;
-}
-
-.input-group{
-    margin-bottom:18px;
-}
-
-.input-group input{
-    width:100%;
-    padding:14px;
-    border:1px solid #ddd;
-    border-radius:10px;
-    outline:none;
-    font-size:15px;
-}
-
-.input-group input:focus{
-    border-color:#1e5631;
-}
-
-.login-btn{
-    width:100%;
-    padding:14px;
-    border:none;
-    border-radius:10px;
-    background:#1e5631;
-    color:white;
-    cursor:pointer;
-    font-size:16px;
-}
-
-.login-btn:hover{
-    background:#2f7c3d;
-}
-
-/* REGISTER LINK */
-.register-link{
-    margin-top:20px;
-    text-align:center;
-}
-
-.register-link a{
-    color:#1e5631;
-    font-weight:600;
-    text-decoration:none;
-}
-
-/* ABOUT */
-.about{
-    padding:100px 10%;
-    background:white;
-}
-
-.about-title{
-    text-align:center;
-    font-size:40px;
-    color:#1e5631;
-    margin-bottom:20px;
-}
-
-.about-desc{
-    text-align:center;
-    max-width:900px;
-    margin:auto;
-    color:#666;
-    line-height:1.9;
-    font-size:17px;
-}
-
-.about-grid{
-    margin-top:60px;
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:30px;
-}
-
-.about-card{
-    background:#f8faf8;
-    padding:35px;
-    border-radius:18px;
-    text-align:center;
-    transition:.3s;
-}
-
-.about-card:hover{
-    transform:translateY(-8px);
-    box-shadow:0 12px 25px rgba(0,0,0,0.06);
-}
-
-.about-card h3{
-    margin:15px 0;
-    color:#1e5631;
-}
-
-/* MODAL */
-.modal{
-    display:none;
-    position:fixed;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    background:rgba(0,0,0,0.55);
-    justify-content:center;
-    align-items:center;
-    z-index:9999;
-}
-
-.modal-box{
-    background:white;
-    width:420px;
-    padding:35px;
-    border-radius:20px;
-    position:relative;
-}
-
-.close{
-    position:absolute;
-    right:20px;
-    top:15px;
-    cursor:pointer;
-    font-size:28px;
-}
-
-.modal-box h2{
-    text-align:center;
-    margin-bottom:25px;
-    color:#1e5631;
-}
-
-/* MOBILE */
-@media(max-width:900px){
-
-.hero-container{
-    flex-direction:column;
-}
-
-.login-card{
-    width:100%;
-}
-
-.hero-left h1{
-    font-size:38px;
-}
-
-.navbar{
-    padding:15px 25px;
-}
-
-.nav-links{
-    gap:15px;
-}
-
-}
-</style>
-</head>
-
-<body>
-
-<nav class="navbar">
-    <div class="logo">🌾 RiceLink</div>
-
-    <div class="nav-links">
-        <a href="/RiceLink/RiceLink/index.php" class="active"><i class="fa fa-home"></i> Home</a>
-        <a href="/RiceLink/RiceLink/paddy_types.php"><i class="fa fa-seedling"></i> Paddy Prices</a>
-        <a href="/RiceLink/RiceLink/index.php#about"><i class="fa fa-circle-info"></i> About</a>
-        <a href="/RiceLink/RiceLink/index.php#services"><i class="fa fa-briefcase"></i> Services</a>
-        <a href="/RiceLink/RiceLink/index.php#contact"><i class="fa fa-phone"></i> Contact</a>
-    </div>
-</nav>
-
-<!-- HERO -->
-<section class="hero" id="hero">
-
-<div class="hero-container">
-
-<div class="hero-left">
-
-<h1>Empowering Farmers to Sell Smarter, Faster, and Fairer with RiceLink</h1>
-
-<p>
-RiceLink helps farmers connect directly with buyers, manage harvest details,
-share locations, set pickup times, and receive fair payments — all in one platform.
-</p>
-
-</div>
-
-<div class="login-card">
-
-<h2>Farmer Login / ගොවි ලොගින්</h2>
-
-<form action="auth/login.php" method="POST">
-
-<div class="input-group">
-<input type="email" name="email" placeholder="Email / ඊමේල්" required>
-</div>
-
-<div class="input-group">
-<input type="password" name="password" placeholder="Password / මුරපදය" required>
-</div>
-
-<button class="login-btn">Login / ඇතුල් වන්න</button>
-
-</form>
-
-<div class="register-link">
-Don't have an account? / ගිණුමක් නැද්ද?
-
-<a href="#" onclick="openRegister()">Register Now / ලියාපදිංචි වන්න</a>
-</div>
-
-</div>
-
-</div>
-
-</section>
-
-<!-- ABOUT -->
-<section class="about" id="about">
-    <div class="about-container">
-
-        <h2>අප ගැන – RiceLink</h2>
-
-        <p>
-            RiceLink යනු ගොවීන්ට තම අස්වැන්න මැදිවෙන්නන් (middlemen) නොමැතිව 
-            සෘජුවම වෙළඳපොළට විකුණා ගැනීමට උපකාර කරන නවීන ඩිජිටල් පද්ධතියකි.
-        </p>
-
-        <div class="about-grid">
-
-            <div class="about-card">
-                <h3>🌾 අස්වැන්න විකිණීම</h3>
-                <p>
-                    ඔබගේ වී වර්ගය, ප්‍රමාණය, මිල සහ ලබාදෙන ස්ථානය පහසුවෙන් ඇතුළත් කර 
-                    buyer ලට සෘජුවම ලබා දිය හැක.
-                </p>
+<?php
+require_once __DIR__ . '/../config/app.php';
+
+$statsRes = $conn->query("
+    SELECT
+        (SELECT COUNT(*) FROM paddy_types WHERE is_active = 1) AS variety_count,
+        (SELECT COALESCE(SUM(stock_kg), 0) FROM paddy_types WHERE is_active = 1) AS total_stock,
+        (SELECT COUNT(*) FROM users WHERE role = 'farmer') AS farmer_count
+");
+$homeStats = $statsRes ? $statsRes->fetch_assoc() : ['variety_count' => 0, 'total_stock' => 0, 'farmer_count' => 0];
+
+$previewVarieties = $conn->query("SELECT id, name, grade, category, badge_text, description, image_path, price, selling_price, mrp_price, stock_kg FROM paddy_types WHERE is_active = 1 ORDER BY id ASC LIMIT 4");
+$adminExists = has_admin_account($conn);
+
+$pageTitle = 'RiceLink | Fresh Paddy Buying & Home Rice Delivery';
+$activeNav = 'home';
+include __DIR__ . '/header.php';
+?>
+
+<section class="hero" style="background-image: url('<?= e(BASE_URL) ?>assets/homeimage.jpg');">
+    <div class="hero-inner">
+        <div class="hero-left">
+            <div class="hero-tag">🌾 Direct Farm Harvest &bull; Islandwide Home Delivery</div>
+            <h1>Fresh Sri Lankan Paddy &amp; Rice Delivered Straight to Your Doorstep</h1>
+            <p>
+                ගොවීන්ගෙන් සාධාරණ මිලට ලබා ගන්නා නැවුම් වී සහ සහල් අතරමැදියන් නොමැතිව කෙලින්ම ඔබේ නිවසටම ගෙන්වා ගන්න.
+                Farmers sell harvest at daily rates, and customers shop online with fast doorstep delivery.
+            </p>
+
+            <div class="hero-actions">
+                <a href="<?= e(BASE_URL) ?>shop.php" class="btn btn-lg btn-gold">
+                    <i class="fa-solid fa-store"></i> Shop Rice &amp; Paddy
+                </a>
+                <a href="<?= e(BASE_URL) ?>paddy_types.php" class="btn btn-lg btn-outline">
+                    <i class="fa-solid fa-seedling"></i> Live Market Rates
+                </a>
+                <?php if (!is_logged_in()): ?>
+                    <button type="button" class="btn btn-lg" onclick="openRegister('farmer')">
+                        <i class="fa-solid fa-tractor"></i> Sell Harvest (Farmer)
+                    </button>
+                <?php endif; ?>
             </div>
 
-            <div class="about-card">
-                <h3>📍 ස්ථාන (Location Tracking)</h3>
-                <p>
-                    ගොවිබිම් සහ ලබාදෙන ස්ථාන map එක මගින් හඳුනාගැනීමට හැකිය. 
-                    Buyer ලට පහසුවෙන් ඔබව සොයාගත හැක.
-                </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong><?= (int)$homeStats['variety_count'] ?>+</strong>
+                    <span>Rice Varieties</span>
+                </div>
+                <div class="hero-stat">
+                    <strong><?= number_format((float)$homeStats['total_stock'], 0) ?> kg</strong>
+                    <span>Ready Mill Stock</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>1–2 Days</strong>
+                    <span>Home Delivery</span>
+                </div>
             </div>
-
-            <div class="about-card">
-                <h3>💰 සාධාරණ මිල</h3>
-                <p>
-                    මැදිවෙන්නන් ඉවත් කිරීමෙන් ඔබට වෙළඳපොළට සාධාරණ සහ වැඩි මිලක් ලබා ගත හැක.
-                </p>
-            </div>
-
-            <div class="about-card">
-                <h3>📱 SMS & දැනුම්දීම්</h3>
-                <p>
-                    ඔබගේ අස්වැන්නට buyer කෙනෙක් interest දක්වන විට SMS හෝ alert මගින් දැනුම්දීම් ලැබේ.
-                </p>
-            </div>
-
         </div>
 
+        <div class="auth-card" id="loginBox">
+            <?php if (is_logged_in()): ?>
+                <h2>Welcome back, <?= e($_SESSION['name'] ?? 'User') ?>!</h2>
+                <p class="page-subtitle" style="margin-bottom:18px;">
+                    Signed in as <strong><?= e(ucfirst(current_user_role() ?? '')) ?></strong>.
+                </p>
+                <?php
+                $role = current_user_role();
+                $dashUrl = 'index.php';
+                if ($role === 'admin') $dashUrl = 'admin/dashboard.php';
+                elseif ($role === 'farmer') $dashUrl = 'farmer/dashboard.php';
+                elseif ($role === 'customer') $dashUrl = 'customer/dashboard.php';
+                ?>
+                <a href="<?= e(BASE_URL . $dashUrl) ?>" class="btn btn-lg btn-block" style="margin-bottom:10px;">
+                    <i class="fa-solid fa-gauge-high"></i> Open My Dashboard
+                </a>
+                <?php if ($role === 'customer'): ?>
+                    <a href="<?= e(BASE_URL) ?>shop.php" class="btn btn-lg btn-gold btn-block" style="margin-bottom:10px;">
+                        <i class="fa-solid fa-store"></i> Shop RiceLink Mall
+                    </a>
+                <?php elseif ($role === 'farmer'): ?>
+                    <a href="<?= e(BASE_URL) ?>farmer/add_sale.php" class="btn btn-lg btn-gold btn-block" style="margin-bottom:10px;">
+                        <i class="fa-solid fa-plus"></i> Submit Harvest Sale
+                    </a>
+                <?php endif; ?>
+                <a href="<?= e(BASE_URL) ?>auth/logout.php" class="btn btn-secondary btn-block">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            <?php else: ?>
+                <h2>Sign In / ඇතුල් වන්න</h2>
+                <p class="page-subtitle" style="margin-bottom:18px;">
+                    Sign in to manage harvest sales, track home deliveries, or administer the store.
+                </p>
+
+                <form action="<?= e(BASE_URL) ?>auth/login.php" method="POST">
+                    <?= csrf_field() ?>
+                    <?php if (isset($_GET['next']) && $_GET['next'] === 'checkout'): ?>
+                        <input type="hidden" name="redirect_to" value="checkout">
+                    <?php endif; ?>
+
+                    <div class="form-group">
+                        <label>Email / ඊමේල්</label>
+                        <input type="email" name="email" placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password / මුරපදය</label>
+                        <input type="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-lg btn-block">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login / ඇතුල් වන්න
+                    </button>
+                </form>
+
+                <div style="margin-top:16px; text-align:center; font-size:13.5px;">
+                    New to RiceLink? / ගිණුමක් නැද්ද?<br>
+                    <a href="javascript:void(0)" onclick="openRegister('customer')" style="font-weight:700;">Register as Customer</a>
+                    &nbsp;&bull;&nbsp;
+                    <a href="javascript:void(0)" onclick="openRegister('farmer')" style="font-weight:700;">Register as Farmer</a>
+                </div>
+
+                <?php if (!$adminExists): ?>
+                    <div style="margin-top:14px; padding:12px; background:var(--warning-bg); border:1px solid #ffe58f; border-radius:10px; font-size:12.5px; text-align:center;">
+                        No administrator account is configured yet.
+                        <a href="<?= e(BASE_URL) ?>setup_admin.php" style="font-weight:700;">Create First Admin Account &rarr;</a>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
     </div>
 </section>
 
-<section class="about" id="services">
-
-    <div class="about-container">
-
-        <h2>Our Services / අපගේ සේවාවන්</h2>
-
-        <p>
-            RiceLink platform එක ගොවීන්ට තම අස්වැන්න පහසුවෙන් විකිණීමට සහ කළමනාකරණයට උපකාර කරයි.
-        </p>
-
-        <div class="about-grid">
-
-            <div class="about-card">
-                <h3>🌾 Harvest Selling</h3>
-                <p>
-                    ඔබගේ වී අස්වැන්න price, quantity සහ location සමඟ සෘජුවම buyer ලට විකුණන්න.
-                </p>
-            </div>
-
-            <div class="about-card">
-                <h3>📍 Location Support</h3>
-                <p>
-                    GPS මගින් ඔබගේ ගොවිබිම සහ pickup location පහසුවෙන් share කරන්න.
-                </p>
-            </div>
-
-            <div class="about-card">
-                <h3>💰 Fair Pricing</h3>
-                <p>
-                    මැදිවෙන්නන් නැති නිසා ඔබට සාධාරණ market price එක ලැබේ.
-                </p>
-            </div>
-
-            <div class="about-card">
-                <h3>📲 Instant Alerts</h3>
-                <p>
-                    Buyer කෙනෙක් interest දක්වූ විට SMS / notification ලැබේ.
-                </p>
-            </div>
-
+<section class="section-band" id="how-it-works">
+    <div class="section-inner">
+        <div class="section-head">
+            <h2>How RiceLink Works / ක්‍රියාත්මක වන ආකාරය</h2>
+            <p>From local paddy fields straight to your family dining table — transparent pricing and real-time stock.</p>
         </div>
 
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-tractor"></i></div>
+                <h3>1. Farmers Sell Harvest</h3>
+                <p class="page-subtitle">ගොවීන් තම වී අස්වැන්න දෛනික සාධාරණ මිලට RiceLink වෙත අලෙවි කරයි.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                <h3>2. Quality Check &amp; Milling</h3>
+                <p class="page-subtitle">ගුණාත්මකභාවය පරීක්ෂා කර ගෙවීම් සිදු කළ විගස ගබඩා තොගය (Stock) යාවත්කාලීන වේ.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                <h3>3. Shop Like a Marketplace</h3>
+                <p class="page-subtitle">පාරිභෝගිකයන්ට වර්ග, මිල, සහ reviews බලා 5kg, 10kg, 25kg ලෙස ඇණවුම් කළ හැක.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                <h3>4. Doorstep Home Delivery</h3>
+                <p class="page-subtitle">ඔබේ දිස්ත්‍රික්කය හා වේලාව තෝරා Cash on Delivery මගින් නිවසටම ගෙන්වා ගන්න.</p>
+            </div>
+        </div>
     </div>
-
 </section>
 
-<section class="about" id="contact">
+<section class="section-band alt">
+    <div class="section-inner">
+        <div class="section-head">
+            <h2>Featured Rice &amp; Paddy Varieties</h2>
+            <p>Live warehouse stock and market rates updated directly from RiceLink operations.</p>
+        </div>
 
-    <div class="about-container">
+        <div class="product-grid">
+            <?php while ($v = $previewVarieties->fetch_assoc()):
+                $stock = (float)$v['stock_kg'];
+            ?>
+                <div class="product-card">
+                    <?php if (!empty($v['image_path'])): ?>
+                        <img class="rice-product-image" src="<?= e(BASE_URL . $v['image_path']) ?>" alt="<?= e($v['name']) ?>" loading="lazy">
+                    <?php endif; ?>
+                    <div class="product-card-visual">
+                        <span class="badge <?= $stock > 0 ? 'badge-in-stock' : 'badge-out-of-stock' ?>">
+                            <?= $stock > 0 ? number_format($stock, 0) . ' kg Ready' : 'Out of Stock' ?>
+                        </span>
+                        <span style="font-size:12px; font-weight:700; color:var(--primary);"><?= e($v['grade']) ?></span>
+                    </div>
+                    <div class="product-card-body">
+                        <div>
+                            <a href="<?= e(BASE_URL) ?>product.php?id=<?= (int)$v['id'] ?>" style="text-decoration:none;">
+                                <h3 style="color:var(--primary); font-size:19px; font-weight:800;"><?= e($v['name']) ?></h3>
+                            </a>
+                            <p class="page-subtitle" style="font-size:13px; margin-top:4px;"><?= e($v['description'] ?: 'Quality Sri Lankan harvest.') ?></p>
+                        </div>
+                        <div>
+                            <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+                                <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">
+                                    <span>Farmer Buying Rate:</span>
+                                    <strong><?= money_fmt($v['price']) ?>/kg</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:15.5px; color:var(--primary);">
+                                    <span>Selling Price:</span>
+                                    <strong><?= money_fmt($v['selling_price']) ?>/kg</strong>
+                                </div>
+                            </div>
+                            <a href="<?= e(BASE_URL) ?>product.php?id=<?= (int)$v['id'] ?>" class="btn btn-sm btn-block">View Product</a>
+                        </div>
+                    </div>
+                </div>
+            <?php endwhile; ?>
+        </div>
+    </div>
+</section>
 
-        <h2>Contact Us / අපව සම්බන්ධ කරගන්න</h2>
-
-        <p>
-            ඔබට උදව් අවශ්‍ය නම් අපිව පහසුවෙන් සම්බන්ධ කරගන්න.
-        </p>
-
-        <div class="about-grid">
-
-            <div class="about-card">
-                <h3>📞 Phone</h3>
-                <p>+94 77 123 4567</p>
+<section class="section-band" id="contact">
+    <div class="section-inner">
+        <div class="section-head">
+            <h2>Contact RiceLink Support</h2>
+            <p>Questions about harvest collection or doorstep rice delivery? Reach us Monday – Saturday, 8:00 AM – 6:00 PM.</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>📞 Hotline</h3>
+                <p class="page-subtitle">+94 77 123 4567</p>
             </div>
-
-            <div class="about-card">
+            <div class="feature-card">
                 <h3>📧 Email</h3>
-                <p>support@ricelink.lk</p>
+                <p class="page-subtitle">support@ricelink.lk</p>
             </div>
-
-            <div class="about-card">
-                <h3>📍 Address</h3>
-                <p>RiceLink HQ, Colombo, Sri Lanka</p>
+            <div class="feature-card">
+                <h3>📍 Central Mill &amp; Dispatch</h3>
+                <p class="page-subtitle">No. 120, Mill Road, Kurunegala</p>
             </div>
-
-            <div class="about-card">
-                <h3>⏰ Support Hours</h3>
-                <p>Mon - Sat (8.00 AM - 6.00 PM)</p>
-            </div>
-
         </div>
-
     </div>
-
 </section>
 
+<!-- REGISTER MODAL -->
 <div class="modal" id="registerModal">
+    <div class="modal-box">
+        <button type="button" class="modal-close" onclick="closeRegister()">&times;</button>
+        <h2 style="color:var(--primary); margin-bottom:4px;">Create Account / ලියාපදිංචි වන්න</h2>
+        <p class="page-subtitle" style="margin-bottom:18px;">Register as a Customer for home delivery or as a Farmer to sell paddy.</p>
 
-<div class="modal-box">
+        <form action="<?= e(BASE_URL) ?>auth/register.php" method="POST">
+            <?= csrf_field() ?>
 
-<span class="close" onclick="closeRegister()">&times;</span>
+            <div class="form-group">
+                <label>Account Type / ගිණුම් වර්ගය</label>
+                <select name="role" id="registerRole" required>
+                    <option value="customer">🛒 Customer (Order Rice Home Delivery / නිවසටම ගෙන්වා ගැනීමට)</option>
+                    <option value="farmer">🌾 Farmer (Sell Paddy Harvest / වී විකිණීමට)</option>
+                </select>
+            </div>
 
-<h2>Register / ලියාපදිංචි වන්න</h2>
+            <div class="form-group">
+                <label>Full Name / සම්පූර්ණ නම</label>
+                <input type="text" name="name" placeholder="Full Name" required>
+            </div>
 
-<form action="/RiceLink/RiceLink/auth/register.php" method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email / ඊමේල්</label>
+                    <input type="email" name="email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone / දුරකථනය</label>
+                    <input type="tel" name="phone" placeholder="077 123 4567" required>
+                </div>
+            </div>
 
-<div class="input-group">
-<input type="text" name="name" placeholder="Full Name / සම්පූර්ණ නම" required>
+            <div class="form-group">
+                <label>Home / Farm Address / ලිපිනය</label>
+                <input type="text" name="address" placeholder="House No, Street, City" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Password (min 6 chars)</label>
+                    <input type="password" name="password" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" minlength="6" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-lg btn-block">Create Account / ගිණුම සාදන්න</button>
+        </form>
+    </div>
 </div>
 
-<div class="input-group">
-<input type="email" name="email" placeholder="Email / ඊමේල්" required>
-</div>
-
-<div class="input-group">
-<input type="password" name="password" placeholder="Password / මුරපදය" required>
-</div>
-
-<button class="login-btn">Create Account / ගිණුම සාදන්න</button>
-
-</form>
-
-</div>
-
-</div>
-
-<script>
-function openRegister(){
-    document.getElementById("registerModal").style.display="flex";
-}
-
-function closeRegister(){
-    document.getElementById("registerModal").style.display="none";
-}
-
-window.onclick=function(e){
-    let modal=document.getElementById("registerModal");
-
-    if(e.target==modal){
-        modal.style.display="none";
-    }
-}
-</script>
-
-</body>
-</html> 
+<?php include __DIR__ . '/footer.php'; ?>

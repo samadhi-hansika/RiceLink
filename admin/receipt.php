@@ -1,130 +1,113 @@
 <?php
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/app.php';
+require_role(['admin', 'farmer']);
 
-if(!isset($_SESSION['user_id']) || $_SESSION['role'] != 'admin'){
-    header('Location: ../index.php');
-    exit();
+$id = (int)($_GET['id'] ?? 0);
+$role = current_user_role();
+$userId = current_user_id();
+
+if ($role === 'admin') {
+    $stmt = $conn->prepare("
+        SELECT s.*, u.name AS farmer_name, u.email AS farmer_email, u.phone AS farmer_phone, p.name AS paddy_name
+        FROM sales s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        LEFT JOIN paddy_types p ON s.paddy_type_id = p.id
+        WHERE s.id = ? LIMIT 1
+    ");
+    $stmt->bind_param('i', $id);
+} else {
+    $stmt = $conn->prepare("
+        SELECT s.*, u.name AS farmer_name, u.email AS farmer_email, u.phone AS farmer_phone, p.name AS paddy_name
+        FROM sales s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        LEFT JOIN paddy_types p ON s.paddy_type_id = p.id
+        WHERE s.id = ? AND s.user_id = ? LIMIT 1
+    ");
+    $stmt->bind_param('ii', $id, $userId);
 }
 
-if(!isset($_GET['id'])){
-    header('Location: dashboard.php');
-    exit();
-}
-
-$id = intval($_GET['id']);
-
-$stmt = $conn->prepare("SELECT sales.*, users.name AS farmer_name, users.email AS farmer_email, paddy_types.name AS paddy_name
-FROM sales
-LEFT JOIN users ON sales.user_id = users.user_id
-LEFT JOIN paddy_types ON sales.paddy_type_id = paddy_types.id
-WHERE sales.id = ? LIMIT 1");
-$stmt->bind_param('i', $id);
 $stmt->execute();
-$result = $stmt->get_result();
-$row = $result->fetch_assoc();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-if(!$row || $row['status'] !== 'Paid'){
-    header('Location: dashboard.php');
-    exit();
+if (!$row || $row['status'] !== 'Paid') {
+    set_flash('error', 'Paid receipt not found.');
+    redirect($role === 'admin' ? 'admin/dashboard.php' : 'farmer/my_sales.php');
 }
 
-function pdf_escape($text){
-    return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
-}
+$receiptNumber = sprintf('RL-PAY-%05d', (int)$row['id']);
+$paidAt = $row['paid_at'] ? date('Y-m-d H:i', strtotime($row['paid_at'])) : date('Y-m-d H:i');
 
-function pdf_stream($data){
-    $lines = [
-        ['text' => 'RiceLink Bank', 'font' => '20', 'indent' => 0],
-        ['text' => 'Official Bank Payment Receipt', 'font' => '12', 'indent' => 0],
-        ['text' => 'Branch: Colombo Central Bank Branch', 'font' => '10', 'indent' => 0],
-        ['text' => 'Receipt No: ' . $data['receiptNumber'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Date: ' . $data['paidAt'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Status: Paid', 'font' => '11', 'indent' => 0],
-        ['text' => '----------------------------------------', 'font' => '11', 'indent' => 0],
-        ['text' => 'Farmer Name: ' . $data['farmer_name'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Farmer Email: ' . $data['farmer_email'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Paddy Type: ' . $data['paddy_name'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Quantity: ' . $data['quantity'] . ' kg', 'font' => '11', 'indent' => 0],
-        ['text' => 'Price per kg: Rs. ' . $data['price'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Total Amount: Rs. ' . $data['amount'], 'font' => '11', 'indent' => 0],
-        ['text' => 'Delivery Address: ' . ($data['address'] ?: 'N/A'), 'font' => '11', 'indent' => 0],
-        ['text' => 'Payment Reference: Bank cleared payment', 'font' => '11', 'indent' => 0],
-        ['text' => 'Thank you for using RiceLink.', 'font' => '11', 'indent' => 0],
-    ];
-
-    $stream = "BT\n";
-    $y = 780;
-    foreach ($lines as $line) {
-        $stream .= "/F1 " . $line['font'] . " Tf 50 " . $y . " Td (" . pdf_escape($line['text']) . ") Tj\n";
-        $y -= ($line['font'] == '20' ? 26 : 20);
-    }
-    $stream .= "ET\n";
-
-    $stream .= "BT\n";
-    $stream .= "1 0 0 rg /F1 22 Tf 430 740 Td (PAID) Tj\n";
-    $stream .= "ET";
-
-    return $stream;
-}
-
-$receiptNumber = sprintf('RL-%05d', $row['id']);
-$paidAt = date('Y-m-d H:i:s');
-$amount = number_format($row['total'], 2);
-$price = number_format($row['price'], 2);
-
-$data = [
-    'receiptNumber' => $receiptNumber,
-    'paidAt' => $paidAt,
-    'amount' => $amount,
-    'price' => $price,
-    'farmer_name' => $row['farmer_name'],
-    'farmer_email' => $row['farmer_email'],
-    'paddy_name' => $row['paddy_name'],
-    'quantity' => $row['quantity'],
-    'address' => $row['address'] ?? 'N/A',
-];
-
-$stream = pdf_stream($data);
-$streamLength = strlen($stream);
-
-$objects = [];
-$objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-$objects[2] = "<< /Type /Pages /Count 1 /Kids [3 0 R] >>";
-$objects[3] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>";
-$objects[4] = "<< /Length $streamLength >>\nstream\n$stream\nendstream";
-$objects[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-
-$pdf  = "%PDF-1.4\n%âãÏÓ\n";
-$xref = [];
-$offset = strlen($pdf);
-
-foreach($objects as $num => $obj){
-    $xref[$num] = $offset;
-    $pdf .= "$num 0 obj\n";
-    $pdf .= $obj . "\n";
-    $pdf .= "endobj\n";
-    $offset = strlen($pdf);
-}
-
-$xrefStart = $offset;
-$pdf .= "xref\n0 " . (count($objects) + 1) . "\n";
-$pdf .= "0000000000 65535 f \n";
-foreach($xref as $num => $off){
-    $pdf .= sprintf('%010d 00000 n \n', $off);
-}
-
-$pdf .= "trailer\n<< /Size " . (count($objects) + 1) . " /Root 1 0 R >>\nstartxref\n$xrefStart\n%%EOF";
-
-if(ob_get_length()){
-    ob_end_clean();
-}
-
-header('Content-Type: application/pdf');
-header('Content-Disposition: attachment; filename="receipt-' . $receiptNumber . '.pdf"');
-header('Content-Transfer-Encoding: binary');
-header('Content-Length: ' . strlen($pdf));
-header('Accept-Ranges: bytes');
-echo $pdf;
-exit();
+$pageTitle = 'Payment Receipt ' . $receiptNumber . ' - RiceLink';
+$activeNav = $role === 'admin' ? 'admin/dashboard' : 'my_sales';
+include __DIR__ . '/../includes/header.php';
 ?>
+
+<div class="page-wrap" style="max-width:820px;">
+    <div class="page-header no-print">
+        <div>
+            <h1>🧾 Official Farmer Payment Receipt</h1>
+            <p class="page-subtitle">Receipt #<?= e($receiptNumber) ?></p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="<?= e(BASE_URL . ($role === 'admin' ? 'admin/dashboard.php' : 'farmer/my_sales.php')) ?>" class="btn btn-outline">← Back</a>
+            <button type="button" onclick="window.print()" class="btn btn-info"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>
+        </div>
+    </div>
+
+    <div class="card" style="padding:34px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; border-bottom:2px solid var(--primary); padding-bottom:18px; margin-bottom:22px;">
+            <div>
+                <h2 style="color:var(--primary); font-size:26px;">🌾 RiceLink Procurement</h2>
+                <p class="page-subtitle">Official Farmer Harvest Payment Voucher</p>
+                <p style="font-size:13px; color:var(--text-muted);">No. 120, Mill Road, Kurunegala &bull; support@ricelink.lk</p>
+            </div>
+            <div style="text-align:right;">
+                <span class="badge badge-paid" style="font-size:15px; padding:7px 16px;">PAID</span>
+                <div style="margin-top:8px;"><strong>Receipt No:</strong> <?= e($receiptNumber) ?></div>
+                <div><strong>Paid At:</strong> <?= e($paidAt) ?></div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+            <div>
+                <h4 style="color:var(--primary); margin-bottom:6px;">Paid To (Farmer)</h4>
+                <p><strong>Name:</strong> <?= e($row['farmer_name']) ?></p>
+                <p><strong>Email:</strong> <?= e($row['farmer_email']) ?></p>
+                <p><strong>Phone:</strong> <?= e($row['phone'] ?: $row['farmer_phone'] ?: '-') ?></p>
+            </div>
+            <div>
+                <h4 style="color:var(--primary); margin-bottom:6px;">Collection &amp; Stock Details</h4>
+                <p><strong>Pickup Address:</strong> <?= e($row['address'] ?: '-') ?></p>
+                <p><strong>Quality Grade:</strong> <?= e($row['quality_grade'] ?: 'Standard') ?></p>
+                <p><strong>Warehouse Stock Status:</strong> <?= (int)$row['stock_added'] === 1 ? 'Added to Inventory' : 'Processed' ?></p>
+            </div>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Paddy Variety</th>
+                    <th>Quantity</th>
+                    <th>Rate per kg</th>
+                    <th>Total Paid</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong><?= e($row['paddy_name']) ?></strong></td>
+                    <td><?= number_format((float)$row['quantity'], 2) ?> kg</td>
+                    <td><?= money_fmt($row['price']) ?></td>
+                    <td><strong style="font-size:17px; color:var(--primary);"><?= money_fmt($row['total']) ?></strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top:26px; padding-top:16px; border-top:1px dashed var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--text-muted);">
+            <div>Reference: Harvest Sale #<?= (int)$row['id'] ?></div>
+            <div>Authorized Digital Voucher — RiceLink Sri Lanka</div>
+        </div>
+    </div>
+</div>
+
+<?php include __DIR__ . '/../includes/footer.php'; ?>
