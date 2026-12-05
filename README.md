@@ -2,6 +2,10 @@
 
 RiceLink is a PHP and MySQL/MariaDB marketplace for rice and paddy. It provides a storefront for customers, a portal for farmers, and administration tools for managing products and orders.
 
+## Live Demo
+
+- **Live Site:** [https://ricelink.gt.tc/](https://ricelink.gt.tc/)
+
 ## Features
 
 - Browse rice varieties, view product details, and manage a wishlist.
@@ -49,4 +53,4 @@ Open `setup_admin.php` from the project URL to create the first administrator. U
 - `includes/` — shared page components
 - `ricelink1.sql` — database schema and initial variety data
 
-Photo sources and license details are recorded in [`assets/rice_images/credits.txt`](assets/rice_images/credits.txt).
+
