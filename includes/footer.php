@@ -8,6 +8,6 @@
         </div>
     </div>
 </footer>
-<script src="<?= e(BASE_URL) ?>assets/script.js?v=2"></script>
+<script src="<?= e(BASE_URL) ?>assets/script.js?v=3"></script>
 </body>
 </html>

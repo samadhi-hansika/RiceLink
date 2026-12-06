@@ -34,6 +34,7 @@
 
 html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
 }
 
 body {
@@ -43,6 +44,7 @@ body {
     display: flex;
     flex-direction: column;
     line-height: 1.6;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -246,6 +248,7 @@ a {
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm);
     margin-bottom: 24px;
+    min-width: 0;
 }
 
 .card-title {
@@ -260,7 +263,7 @@ a {
 
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: 18px;
     margin-bottom: 24px;
 }
@@ -305,14 +308,18 @@ a {
 
 .grid-2 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
     gap: 24px;
+}
+
+.grid-2 > * {
+    min-width: 0;
 }
 
 /* ================= MODERN PRODUCT CARDS ================= */
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
     gap: 22px;
 }
 
@@ -497,7 +504,7 @@ a {
 .form-group { margin-bottom: 16px; }
 .form-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
     gap: 16px;
 }
 
@@ -726,7 +733,7 @@ table.data-table tbody tr:hover {
 
 .feature-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
     gap: 22px;
 }
 
@@ -889,6 +896,7 @@ table.data-table tbody tr:hover {
     padding: 9px 14px;
     font-size: 13.5px;
     flex: 1;
+    min-width: 0;
 }
 
 .ecom-search button {
@@ -921,6 +929,16 @@ table.data-table tbody tr:hover {
     gap: 18px;
     overflow-x: auto;
     white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.cat-bar-inner::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-mobile-label {
+    display: none;
 }
 
 .cat-bar-inner a {
@@ -1038,11 +1056,35 @@ table.data-table tbody tr:hover {
 }
 
 /* Product Detail 3-column Amazon/Daraz layout */
+.product-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.product-breadcrumb a {
+    text-decoration: none;
+}
+
+.product-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
 .product-detail-grid {
     display: grid;
     grid-template-columns: 1fr 1.25fr 0.9fr;
     gap: 24px;
     align-items: start;
+}
+
+.product-left-col,
+.product-info-card,
+.buy-box {
+    min-width: 0;
 }
 
 .product-gallery-box {
@@ -1052,6 +1094,89 @@ table.data-table tbody tr:hover {
     padding: 34px 24px;
     text-align: center;
     box-shadow: var(--shadow-sm);
+}
+
+.product-specs-card {
+    margin-top: 16px;
+    padding: 18px;
+}
+
+.product-specs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+}
+
+.product-spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #edf3ef;
+}
+
+.product-spec-row:last-child {
+    border-bottom: none;
+}
+
+.product-spec-row strong {
+    text-align: right;
+}
+
+.product-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.product-title {
+    font-size: clamp(21px, 2.8vw, 28px);
+    color: var(--primary);
+    line-height: 1.22;
+    word-break: break-word;
+}
+
+.product-rating-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 10px 0 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.product-price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    margin-bottom: 16px;
+}
+
+.product-main-price {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.1;
+}
+
+.product-desc {
+    font-size: 14.5px;
+    color: var(--text);
+    margin-bottom: 18px;
+}
+
+.product-benefits {
+    padding-left: 18px;
+    font-size: 13.8px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .rice-sack-emblem {
@@ -1087,6 +1212,113 @@ table.data-table tbody tr:hover {
     box-shadow: var(--shadow-md);
     position: sticky;
     top: 84px;
+}
+
+.delivery-info-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.qty-stepper {
+    display: flex;
+    align-items: stretch;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.qty-stepper input[type="number"] {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-align: center;
+    font-weight: 700;
+    min-width: 0;
+    flex: 1;
+}
+
+.qty-step-btn {
+    border: none;
+    background: var(--surface-soft);
+    color: var(--primary);
+    width: 44px;
+    min-height: 44px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    flex-shrink: 0;
+}
+
+.qty-step-btn:hover {
+    background: #e5f0ea;
+}
+
+.qty-step-btn:active {
+    background: #d5e6dc;
+}
+
+.reviews-card {
+    margin-top: 28px;
+}
+
+.reviews-grid {
+    margin-top: 16px;
+    align-items: start;
+}
+
+.review-summary-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.review-summary-score {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+}
+
+.review-item {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+}
+
+.review-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.review-item-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 0;
+}
+
+.related-section {
+    margin-top: 32px;
 }
 
 .btn-amazon {
@@ -1152,17 +1384,177 @@ table.data-table tbody tr:hover {
 }
 
 @media (max-width: 1024px) {
+    .navbar {
+        flex-wrap: wrap;
+    }
     .store-layout,
     .product-detail-grid {
         grid-template-columns: 1fr;
+        gap: 18px;
     }
-    .filter-sidebar,
+    .product-left-col {
+        display: contents;
+    }
+    .product-gallery-box {
+        order: 1;
+    }
+    .product-info-card {
+        order: 2;
+        margin-bottom: 0;
+    }
     .buy-box {
+        order: 3;
+        position: static;
+    }
+    .product-specs-card {
+        order: 4;
+        margin-top: 0 !important;
+        margin-bottom: 0;
+    }
+    .filter-sidebar {
         position: static;
     }
     .ecom-search {
         order: 4;
+        flex: 1 1 100%;
         max-width: 100%;
         width: 100%;
+    }
+}
+
+@media (max-width: 960px) {
+    .nav-mobile-label {
+        display: inline;
+    }
+    .nav-links a {
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .top-utility-strip {
+        padding: 6px 14px;
+        font-size: 11.5px;
+    }
+    .top-utility-inner {
+        justify-content: center;
+        text-align: center;
+        gap: 4px 12px;
+    }
+    .top-utility-links {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .navbar {
+        padding: 10px 14px;
+        gap: 10px;
+    }
+    .logo {
+        font-size: 18px;
+        gap: 7px;
+    }
+    .nav-toggle {
+        padding: 7px 11px;
+        font-size: 14px;
+    }
+    .cat-bar {
+        padding: 8px 14px;
+    }
+    .cat-bar-inner {
+        gap: 10px;
+    }
+    .page-wrap {
+        padding: 0 14px;
+        margin: 16px auto 36px;
+    }
+    .card {
+        padding: 16px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+    }
+    .product-breadcrumb {
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+    .product-gallery-box {
+        padding: 20px 14px;
+        border-radius: 18px;
+    }
+    .rice-detail-image {
+        height: 220px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+    }
+    .rice-sack-emblem {
+        width: 108px;
+        height: 108px;
+        font-size: 38px;
+        border-radius: 22px;
+        margin-bottom: 14px;
+    }
+    .buy-box {
+        padding: 16px;
+        border-radius: 16px;
+    }
+    .pack-pills {
+        gap: 8px;
+    }
+    .pack-pill {
+        padding: 7px 14px;
+        font-size: 13px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="tel"],
+    select,
+    textarea {
+        font-size: 16px;
+    }
+    .ecom-search input {
+        font-size: 14px;
+        padding: 9px 12px;
+    }
+    .reviews-card {
+        margin-top: 18px;
+    }
+    .review-summary-score {
+        font-size: 34px;
+    }
+    .related-section {
+        margin-top: 22px;
+    }
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .rice-product-image {
+        height: 175px;
+    }
+    .delivery-banner {
+        padding: 16px;
+    }
+    .hero {
+        padding: 36px 14px 44px;
+    }
+    .hero-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .auth-card {
+        padding: 20px 16px;
+    }
+    .site-footer {
+        padding: 20px 14px;
+        font-size: 12.5px;
+    }
+    .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
     }
 }

@@ -94,15 +94,17 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <div class="page-wrap">
-    <div style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">
-        <a href="<?= e(BASE_URL) ?>shop.php">Store</a> &rsaquo;
-        <a href="<?= e(BASE_URL) ?>shop.php?cat=<?= urlencode($product['category']) ?>"><?= e($product['category']) ?></a> &rsaquo;
+    <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a href="<?= e(BASE_URL) ?>shop.php">Store</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <a href="<?= e(BASE_URL) ?>shop.php?cat=<?= urlencode($product['category']) ?>"><?= e($product['category']) ?></a>
+        <span aria-hidden="true">&rsaquo;</span>
         <strong><?= e($product['name']) ?></strong>
-    </div>
+    </nav>
 
     <div class="product-detail-grid">
         <!-- LEFT: GALLERY & SPECS -->
-        <div>
+        <div class="product-left-col">
             <div class="product-gallery-box">
                 <?php if (!empty($product['image_path'])): ?>
                     <img class="rice-detail-image" src="<?= e(BASE_URL . $product['image_path']) ?>" alt="<?= e($product['name']) ?>">
@@ -117,37 +119,37 @@ include __DIR__ . '/includes/header.php';
                 <p class="page-subtitle" style="font-size:13px;">Hygienically cleaned, moisture-verified &amp; packed directly at RiceLink Central Mill.</p>
             </div>
 
-            <div class="card" style="margin-top:16px; padding:18px;">
+            <div class="card product-specs-card">
                 <h4 style="color:var(--primary); margin-bottom:10px;">Product Specifications</h4>
-                <div style="display:flex; flex-direction:column; gap:8px; font-size:13.5px;">
-                    <div style="display:flex; justify-content:space-between;"><span>Category</span><strong><?= e($product['category']) ?></strong></div>
-                    <div style="display:flex; justify-content:space-between;"><span>Quality Grade</span><strong><?= e($product['grade']) ?></strong></div>
-                    <div style="display:flex; justify-content:space-between;"><span>Minimum Order</span><strong><?= number_format($minOrder, 0) ?> kg</strong></div>
-                    <div style="display:flex; justify-content:space-between;"><span>Dispatch Hub</span><strong>Kurunegala Mill</strong></div>
+                <div class="product-specs-list">
+                    <div class="product-spec-row"><span>Category</span><strong><?= e($product['category']) ?></strong></div>
+                    <div class="product-spec-row"><span>Quality Grade</span><strong><?= e($product['grade']) ?></strong></div>
+                    <div class="product-spec-row"><span>Minimum Order</span><strong><?= number_format($minOrder, 0) ?> kg</strong></div>
+                    <div class="product-spec-row"><span>Dispatch Hub</span><strong>Kurunegala Mill</strong></div>
                 </div>
             </div>
         </div>
 
         <!-- CENTER: DETAILS & RATINGS -->
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+        <div class="card product-info-card">
+            <div class="product-title-row">
                 <div>
                     <?php if (!empty($product['badge_text'])): ?>
                         <span class="badge badge-approved" style="margin-bottom:8px;"><?= e($product['badge_text']) ?></span>
                     <?php endif; ?>
-                    <h1 style="font-size:28px; color:var(--primary); line-height:1.2;"><?= e($product['name']) ?></h1>
+                    <h1 class="product-title"><?= e($product['name']) ?></h1>
                 </div>
                 <form action="<?= e(BASE_URL) ?>customer/wishlist_action.php" method="POST">
                     <?= csrf_field() ?>
                     <input type="hidden" name="paddy_id" value="<?= $pid ?>">
                     <input type="hidden" name="return_to" value="product.php?id=<?= $pid ?>">
-                    <button type="submit" class="wish-btn <?= $isWished ? 'wished' : '' ?>" title="Save to Wishlist">
+                    <button type="submit" class="wish-btn <?= $isWished ? 'wished' : '' ?>" title="Save to Wishlist" aria-label="Save to Wishlist">
                         <i class="fa-<?= $isWished ? 'solid' : 'regular' ?> fa-heart"></i>
                     </button>
                 </form>
             </div>
 
-            <div style="display:flex; align-items:center; gap:10px; margin:10px 0 16px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+            <div class="product-rating-row">
                 <?php if ($revCount > 0): ?>
                     <?= render_stars($avgRating) ?>
                     <strong><?= number_format($avgRating, 1) ?></strong>
@@ -157,22 +159,22 @@ include __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </div>
 
-            <div style="margin-bottom:16px;">
+            <div class="product-price-row">
                 <?php if ($discountPct > 0): ?>
-                    <span class="deal-tag" style="margin-right:8px;">SAVE <?= (int)$discountPct ?>%</span>
+                    <span class="deal-tag">SAVE <?= (int)$discountPct ?>%</span>
                 <?php endif; ?>
-                <span style="font-size:32px; font-weight:800; color:var(--primary);"><?= money_fmt($sell) ?></span>
+                <span class="product-main-price"><?= money_fmt($sell) ?></span>
                 <span style="font-size:15px; color:var(--text-muted);">/ kg</span>
                 <?php if ($discountPct > 0): ?>
                     <span class="mrp-strike" style="font-size:15px;"><?= money_fmt($mrp) ?></span>
                 <?php endif; ?>
             </div>
 
-            <p style="font-size:14.5px; color:var(--text); margin-bottom:18px;">
+            <p class="product-desc">
                 <?= e($product['description'] ?: 'Fresh Sri Lankan harvest procured directly from local farmers, quality checked, and delivered to your doorstep.') ?>
             </p>
 
-            <ul style="padding-left:18px; font-size:13.8px; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
+            <ul class="product-benefits">
                 <li>Sourced directly from verified Sri Lankan paddy farmers.</li>
                 <li>Available in custom kg or convenient 5kg, 10kg, 25kg, and 50kg packs.</li>
                 <li>Islandwide doorstep home delivery within 1–2 business days.</li>
@@ -194,7 +196,7 @@ include __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </div>
 
-            <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px; margin-bottom:16px; display:flex; flex-direction:column; gap:6px;">
+            <div class="delivery-info-box">
                 <div>🚚 <strong>Home Delivery:</strong> Rs. 350 – 500 (<strong>FREE</strong> over Rs. 15,000)</div>
                 <div>⏱️ <strong>Estimated Arrival:</strong> 1–2 Business Days</div>
                 <div>🛡️ <strong>Guarantee:</strong> 7-Day Quality Replacement</div>
@@ -223,8 +225,12 @@ include __DIR__ . '/includes/header.php';
                     <input type="hidden" name="return_to" value="product.php?id=<?= $pid ?>">
 
                     <div class="form-group">
-                        <label>Quantity (kg)</label>
-                        <input type="number" id="detailQty" name="qty" min="<?= e((string)$minOrder) ?>" max="<?= e((string)$stock) ?>" step="0.5" value="<?= e((string)$minOrder) ?>" required>
+                        <label for="detailQty">Quantity (kg)</label>
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-step-btn" onclick="stepDetailQty(-0.5)" aria-label="Decrease quantity">&minus;</button>
+                            <input type="number" id="detailQty" name="qty" min="<?= e((string)$minOrder) ?>" max="<?= e((string)$stock) ?>" step="0.5" value="<?= e((string)$minOrder) ?>" required>
+                            <button type="button" class="qty-step-btn" onclick="stepDetailQty(0.5)" aria-label="Increase quantity">+</button>
+                        </div>
                     </div>
 
                     <div style="display:flex; justify-content:space-between; font-size:14.5px; margin-bottom:14px;">
@@ -246,12 +252,12 @@ include __DIR__ . '/includes/header.php';
     </div>
 
     <!-- CUSTOMER REVIEWS SECTION -->
-    <div class="card" id="reviews" style="margin-top:28px;">
+    <div class="card reviews-card" id="reviews">
         <h2 class="card-title"><i class="fa-solid fa-star"></i> Customer Ratings &amp; Reviews</h2>
-        <div class="grid-2" style="margin-top:16px; align-items:start;">
+        <div class="grid-2 reviews-grid">
             <div>
-                <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
-                    <div style="font-size:42px; font-weight:800; color:var(--primary); line-height:1;">
+                <div class="review-summary-head">
+                    <div class="review-summary-score">
                         <?= $revCount > 0 ? number_format($avgRating, 1) : '0.0' ?>
                     </div>
                     <div>
@@ -303,12 +309,12 @@ include __DIR__ . '/includes/header.php';
             <div>
                 <?php if ($revCount > 0): ?>
                     <?php foreach ($reviews as $rv): ?>
-                        <div style="border-bottom:1px solid var(--border); padding:14px 0;">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div class="review-item">
+                            <div class="review-item-head">
                                 <strong><?= e($rv['reviewer_name'] ?: 'Customer') ?></strong>
                                 <span style="font-size:12px; color:var(--text-muted);"><?= e(date('Y-m-d', strtotime($rv['created_at']))) ?></span>
                             </div>
-                            <div style="margin:4px 0;"><?= render_stars((float)$rv['rating']) ?> <strong style="margin-left:6px;"><?= e($rv['title']) ?></strong></div>
+                            <div class="review-item-title"><?= render_stars((float)$rv['rating']) ?> <strong><?= e($rv['title']) ?></strong></div>
                             <p style="font-size:14px; color:var(--text-muted);"><?= e($rv['comment']) ?></p>
                         </div>
                     <?php endforeach; ?>
@@ -321,7 +327,7 @@ include __DIR__ . '/includes/header.php';
 
     <!-- RELATED PRODUCTS -->
     <?php if ($related->num_rows > 0): ?>
-        <div style="margin-top:32px;">
+        <div class="related-section">
             <h2 style="color:var(--primary); margin-bottom:16px;">Customers Also Viewed</h2>
             <div class="product-grid">
                 <?php while ($rel = $related->fetch_assoc()): ?>
@@ -362,6 +368,24 @@ function updateDetailTotal() {
     detailTotal.textContent = 'Rs. ' + (q * unitPrice).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
+function syncPackPills(kg) {
+    document.querySelectorAll('.pack-pill').forEach(el => {
+        const val = parseFloat(el.textContent);
+        el.classList.toggle('active', val === kg);
+    });
+}
+
+function stepDetailQty(delta) {
+    if (!detailQty) return;
+    const min = parseFloat(detailQty.min) || 0.5;
+    const max = parseFloat(detailQty.max) || Infinity;
+    const current = parseFloat(detailQty.value) || min;
+    const next = Math.min(max, Math.max(min, Math.round((current + delta) * 2) / 2));
+    detailQty.value = next;
+    syncPackPills(next);
+    updateDetailTotal();
+}
+
 function selectBuyPack(btn, kg) {
     if (detailQty) detailQty.value = kg;
     btn.parentElement.querySelectorAll('.pack-pill').forEach(el => el.classList.remove('active'));
@@ -370,7 +394,10 @@ function selectBuyPack(btn, kg) {
 }
 
 if (detailQty) {
-    detailQty.addEventListener('input', updateDetailTotal);
+    detailQty.addEventListener('input', function () {
+        syncPackPills(parseFloat(detailQty.value));
+        updateDetailTotal();
+    });
 }
 </script>
 

@@ -50,7 +50,7 @@ function nav_active(string $key, string $activeNav, string $currentPath): string
         </form>
     <?php endif; ?>
 
-    <button type="button" class="nav-toggle" onclick="toggleNavbar()" aria-label="Menu">
+    <button type="button" class="nav-toggle" onclick="toggleNavbar()" aria-label="Menu" aria-expanded="false" aria-controls="mainNavLinks">
         <i class="fa-solid fa-bars"></i> Menu
     </button>
 
@@ -116,8 +116,8 @@ function nav_active(string $key, string $activeNav, string $currentPath): string
                 <i class="fa-solid fa-cart-shopping"></i> Cart
                 <?php if ($cartQtyCount > 0): ?><span class="cart-pill"><?= $cartQtyCount ?></span><?php endif; ?>
             </a>
-            <a href="<?= e(BASE_URL) ?>auth/logout.php" class="nav-logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
+            <a href="<?= e(BASE_URL) ?>auth/logout.php" class="nav-logout" title="Logout" aria-label="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i> <span class="nav-mobile-label">Logout</span>
             </a>
 
         <?php else: ?>

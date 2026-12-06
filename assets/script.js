@@ -1,7 +1,11 @@
 function toggleNavbar() {
     const nav = document.getElementById('mainNavLinks');
+    const toggle = document.querySelector('.nav-toggle');
     if (nav) {
-        nav.classList.toggle('open');
+        const isOpen = nav.classList.toggle('open');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
     }
 }
 
